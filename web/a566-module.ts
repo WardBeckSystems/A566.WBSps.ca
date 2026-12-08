@@ -9,10 +9,12 @@
  *   the input bar and REDUCTION (amber, falling from the top: how far the automixer has it down)
  *   WEIGHT     how hard it pulls the mix to itself, −20 … +10 dB
  *   FOCUS      what the automixer listens to: the whole band … only the voice band
- *   MUTE · AUTO   AUTO lit: in the automix; out: removed from it, straight through
- *   GROUP      A · B · C (three automixers, each its own one-mic budget) · X (a DUCKER: WEIGHT turns into DUCK, how
- *              far it dips while anyone in A … C talks); press to step round
- *   1 2 3 4    the mix assigns (user, 2026-12-07: "need to be on mix assign busses and groups")
+ *   1 2 3 4    the mix assigns, WINK keys (user, 2026-12-07: "need to be on mix assign busses and groups", then
+ *              "replace these all with WINK for 1 2 3 4")
+ *   CH ON · AUTO   CH ON lit: the channel is on (it was MUTE: "MUTE should be the channel on button and should be CH
+ *              ON"); AUTO a red round button ("another red round button that says AUTO"), in: in the automix, out:
+ *              removed from it, straight through
+ *   The GROUP (A · B · C, X the DUCKER) left the face with the GROUP key; it stays in the TAP and its saved state.
  */
 
 import { ELMA_KNOB } from '../../WebRouter/src/ams81';
@@ -56,13 +58,13 @@ export function a566Html(n: number): string {
       ? knob('duck', duckRot(c.duck_db), DUCK_MIN, DUCK_MAX, 0.5, c.duck_db, 'DUCK', `DUCK ${c.duck_db.toFixed(1)} dB: how far this bed dips while anyone in A, B or C talks (double-click: −15)`)
       : knob('weight', weightRot(w), WEIGHT_MIN, WEIGHT_MAX, 0.5, w, 'WEIGHT', `WEIGHT ${w > 0 ? '+' : ''}${w.toFixed(1)} dB: how hard it pulls the mix to itself (double-click: 0)`)}
     ${knob('focus', focusRot(c.focus), 0, 1, 0.01, c.focus, 'FOCUS', `FOCUS ${f} %: what the automixer listens to, the whole band (0) … only the voice band (100) (double-click: 50)`)}
-    <div class="am-assign">
-      <button type="button" class="am-group am-g${c.group}" data-am-key="group" title="GROUP ${c.group}: ${c.group === 'X' ? 'the DUCKER, dipped while anyone in A, B or C talks' : `automixer ${c.group}, sharing one microphone's gain with its group`} (press: the next)"${off()}>${c.group}</button>
-      <span class="am-buses">${Array.from({ length: BUSES }, (_, j) => `<button type="button" class="am-bus${c.buses[j] ? ' lit' : ''}" data-am-key="bus${j + 1}" aria-pressed="${!!c.buses[j]}" title="BUS ${j + 1}"${off()}>${j + 1}</button>`).join('')}</span>
+    <div class="am-winks">
+      ${Array.from({ length: BUSES }, (_, j) => `<span class="mf-silk">${j + 1}</span>`).join('')}
+      ${Array.from({ length: BUSES }, (_, j) => `<button type="button" class="mf-wink${c.buses[j] ? ' lit' : ''}" data-am-key="bus${j + 1}" aria-pressed="${!!c.buses[j]}" title="BUS ${j + 1}"${off()}><span class="mf-lens"></span></button>`).join('')}
     </div>
     <div class="am-keys">
-      ${key('mute', c.mute, 'red', 'MUTE', 'MUTE: off the mix')}
-      ${key('auto', c.auto, 'green', 'AUTO', 'AUTO lit: in the automix. Out: removed from the automix, straight through at unity')}
+      ${key('chon', !c.mute, 'green', 'CH ON', 'CH ON lit: the channel is on. Out: off the mix')}
+      <span class="am-autokey"><button type="button" class="ir-push ir-push-red am-auto${c.auto ? ' active' : ''}" data-am-key="auto" aria-pressed="${c.auto}" aria-label="AUTO" title="AUTO in: in the automix. Out: removed from the automix, straight through at unity"${off()}></button><span class="am-lbl">AUTO</span></span>
     </div>
     <div class="wbs-mod-does">${esc(c.name)}</div>
   </section>`;

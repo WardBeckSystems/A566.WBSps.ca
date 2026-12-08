@@ -7,7 +7,7 @@
 
 import { racks } from '../../src/audio/engine/racks';
 import { shownFrames } from '../../src/modules/visible-loop';
-import { a566, NAMES, GROUPS } from './a566';
+import { a566, NAMES } from './a566';
 import { a566Html } from './a566-module';
 
 export class A566View {
@@ -46,9 +46,9 @@ export class A566View {
       const mod = b?.closest<HTMLElement>('[data-am-mod]');
       if (!b || !mod || !a566.online) return;
       const n = +mod.dataset.amMod!, k = b.dataset.amKey!, c = a566.ch(n);
-      if (k === 'group') a566.set({ ch: n, group: GROUPS[(GROUPS.indexOf(c.group) + 1) % GROUPS.length] });
+      if (k === 'chon') a566.set({ ch: n, mute: !c.mute });
       else if (k.startsWith('bus')) { const buses = [...c.buses]; buses[+k.slice(3) - 1] = !buses[+k.slice(3) - 1]; a566.set({ ch: n, buses }); }
-      else if (k === 'mute' || k === 'auto') a566.set({ ch: n, [k]: !c[k] });
+      else if (k === 'auto') a566.set({ ch: n, [k]: !c[k] });
       this.render();
     });
     return this;
