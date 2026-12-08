@@ -1,0 +1,33 @@
+/*! Copyright (c) 2016 Tony Kuzub. All rights reserved. Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). Distribution and reuse, in part or in any form, is strictly frowned upon; usage and permissions: 1@like.audio */
+/* A566 rack (A566.WBSps.ca): the automatic mixer's eight modules (a566-module.ts). The knobs are the AMS-81's Elma knobs
+   (WebRouter/src/web-router.css), the keys the routers' square LED keys. */
+.am-mod { align-items: center; gap: 6px; }
+.am-mod.am-muted .am-bars { opacity: 0.45; }
+.am-pick { width: 100%; }
+.am-lbl { font: 800 0.6rem/1 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.04em; color: var(--wbs-ink, #e6eaee); text-align: center; }
+.am-dialog { display: flex; align-items: center; gap: 5px; }
+.am-dialog .ir-led { width: 12px; height: 12px; }
+.am-bars { flex: 1 1 auto; min-height: 40px; display: flex; gap: 4px; justify-content: center; }
+.am-bar, .am-red { position: relative; display: block; width: 9px; background: #08090b; border-radius: 2px; overflow: hidden; box-shadow: inset 0 0 0 1px #000; }
+.am-bar { --lvl: 0; }
+.am-bar > i { position: absolute; left: 1px; right: 1px; bottom: 1px; height: calc((100% - 2px) * var(--lvl)); background: linear-gradient(0deg, #12a84e 0%, #12a84e 70%, #d99b00 85%, #d41e08 100%); background-size: 100% calc(100% / max(var(--lvl), 0.001)); background-position: bottom; border-radius: 1px; }
+/* REDUCTION falls from the top, as a compressor's gain-reduction meter */
+.am-red { --red: 0; }
+.am-red > i { position: absolute; left: 1px; right: 1px; top: 1px; height: calc((100% - 2px) * var(--red)); background: #e0a100; border-radius: 1px; transition: height 60ms linear; }
+.am-redlbl { font-size: 0.5rem; }
+.am-knob { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.am-knob .wr-pan { width: 36px; height: 36px; }
+.am-knob .wr-pan .wr-elma { width: 36px; height: 36px; }
+.am-keys { display: grid; grid-template-columns: repeat(2, 34px); gap: 6px; justify-content: center; }
+.am-key { width: 34px; height: 24px; padding: 0; cursor: pointer; display: grid; place-items: center; }
+.am-key b { font: 800 0.55rem/1 "Helvetica Neue", Helvetica, Arial, sans-serif; color: #c9cdd1; }
+.am-key.lit b { color: #1e1e1e; }
+.am-key:disabled { cursor: default; }
+/* GROUP (A B C, X the ducker) beside the four mix assigns */
+.am-assign { display: flex; align-items: center; gap: 4px; }
+.am-group { width: 22px; height: 22px; padding: 0; border-radius: 3px; border: 1px solid #000; font: 900 0.7rem/1 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #111; cursor: pointer; }
+.am-gA { background: #f2c230; } .am-gB { background: #3fb6e8; } .am-gC { background: #8fd14f; } .am-gX { background: #e8553f; color: #fff; }
+.am-buses { display: grid; grid-template-columns: repeat(2, 16px); gap: 2px; }
+.am-bus { width: 16px; height: 12px; padding: 0; border: 1px solid #000; border-radius: 2px; background: #2a2d31; color: #8a9096; font: 800 0.5rem/1 'Helvetica Neue', Helvetica, Arial, sans-serif; cursor: pointer; }
+.am-bus.lit { background: #f5a300; color: #1e1e1e; box-shadow: 0 0 5px #f5a30099; }
+.am-group:disabled, .am-bus:disabled { cursor: default; opacity: 0.6; }
