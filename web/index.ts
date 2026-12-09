@@ -8,7 +8,9 @@
 import { racks } from '../../src/audio/engine/racks';
 import { shownFrames } from '../../src/modules/visible-loop';
 import { a566, NAMES } from './a566';
-import { a566Html } from './a566-module';
+import { a566Html, amTapes } from './a566-module';
+import { editTape, tapeBusy } from '../../src/modules/masking-tape';
+import { onState } from '../../src/state/statebase';
 
 export class A566View {
   private held = false;
@@ -41,7 +43,10 @@ export class A566View {
       r.value = r.dataset.am === 'focus' ? '0.5' : r.dataset.am === 'duck' ? '-15' : '0';
       this.send(r, true);
     });
+    onState((k) => k.startsWith('xtm.a566.'), () => this.render());
     this.el.addEventListener('click', (e) => {
+      const nm = (e.target as HTMLElement).closest<HTMLElement>('.am-name[data-mtape]');
+      if (nm) { e.stopPropagation(); editTape(nm, amTapes, () => this.render(), 16); return; }
       const b = (e.target as HTMLElement).closest<HTMLElement>('[data-am-key]');
       const mod = b?.closest<HTMLElement>('[data-am-mod]');
       if (!b || !mod || !a566.online) return;
@@ -66,7 +71,7 @@ export class A566View {
   }
 
   private render(): void {
-    if (this.held) return;
+    if (this.held || tapeBusy(this.el)) return;
     this.el.innerHTML = `<div class="wbs-bay am-bay">${NAMES.map((_, i) => a566Html(i + 1)).join('')}</div>`;
     this.stamp = -1;
   }

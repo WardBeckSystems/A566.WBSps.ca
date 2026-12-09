@@ -19,6 +19,10 @@
 
 import { ELMA_KNOB } from '../../WebRouter/src/ams81';
 import { racks } from '../../src/audio/engine/racks';
+import { maskingTape, tapeStore } from '../../src/modules/masking-tape';
+
+/** the channels' names on masking tape (user, 2026-12-09: "the name should be on masking tape"), one copy in the statebase */
+export const amTapes = tapeStore('xtm.a566');
 import { a566, OWN, WEIGHT_MIN, WEIGHT_MAX, DUCK_MIN, DUCK_MAX, BUSES, type AmCh } from './a566';
 
 const esc = (v: unknown): string => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
@@ -63,9 +67,12 @@ export function a566Html(n: number): string {
       ${Array.from({ length: BUSES }, (_, j) => `<button type="button" class="mf-wink${c.buses[j] ? ' lit' : ''}" data-am-key="bus${j + 1}" aria-pressed="${!!c.buses[j]}" title="BUS ${j + 1}"${off()}><span class="mf-lens"></span></button>`).join('')}
     </div>
     <div class="am-keys">
-      ${key('chon', !c.mute, 'green', 'CH ON', 'CH ON lit: the channel is on. Out: off the mix')}
-      <span class="am-autokey"><button type="button" class="ir-push ir-push-red am-auto${c.auto ? ' active' : ''}" data-am-key="auto" aria-pressed="${c.auto}" aria-label="AUTO" title="AUTO in: in the automix. Out: removed from the automix, straight through at unity"${off()}></button><span class="am-lbl">AUTO</span></span>
+      <!-- CH ON red as the M470's, AUTO round and saying AUTO (user, 2026-12-09: "auto is weird... it should be round and
+           say auto", "the CH on button should be red like the m470") -->
+      <button type="button" class="wr-chon${!c.mute ? ' lit' : ''}" data-am-key="chon" aria-pressed="${!c.mute}" title="CH ON lit: the channel is on. Out: off the mix"${off()}><span>CH ON</span></button>
+      <button type="button" class="wr-chon am-auto${c.auto ? ' lit' : ''}" data-am-key="auto" aria-pressed="${c.auto}" title="AUTO in: in the automix. Out: removed from the automix, straight through at unity"${off()}><span>AUTO</span></button>
     </div>
-    <div class="wbs-mod-does">${esc(c.name)}</div>
+    ${maskingTape(amTapes, String(n), c.name, { cls: 'mf-name am-name' })}
+    <div class="wbs-mod-does">AUTOMIX</div>
   </section>`;
 }

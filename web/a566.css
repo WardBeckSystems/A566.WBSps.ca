@@ -18,7 +18,7 @@
 .am-knob { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .am-knob .wr-pan { width: 36px; height: 36px; }
 .am-knob .wr-pan .wr-elma { width: 36px; height: 36px; }
-.am-keys { display: grid; grid-template-columns: 40px 30px; gap: 6px; justify-content: center; }
+.am-keys { display: flex; gap: 10px; justify-content: center; }
 .am-key { width: 40px; height: 24px; padding: 0; cursor: pointer; display: grid; place-items: center; }
 .am-key b { font: 800 0.55rem/1 "Helvetica Neue", Helvetica, Arial, sans-serif; color: #c9cdd1; }
 .am-key.lit b { color: #1e1e1e; }
@@ -34,8 +34,9 @@
 /* the mix assigns as WINK keys, 1 2 3 4 silk over them; CH ON beside a red round AUTO (user, 2026-12-07) */
 .am-winks { display: grid; grid-template-columns: repeat(4, 22px); gap: 3px 3px; justify-content: center; align-items: center; }
 .am-winks .mf-wink { width: 22px; }
-.am-autokey { display: grid; justify-items: center; gap: 2px; }
-.am-auto { width: 24px; height: 24px; }
-.am-auto.active { transform: scale(0.92); }
-.am-auto:disabled { cursor: default; }
 .am-keys { align-items: center; }
+.am-mod .wr-chon { flex: none; }
+.am-mod .am-name { flex: none; width: 96%; height: 40px; margin: 4px auto 0; font-size: 14px; display: flex; align-items: center; justify-content: center; }
+/* AUTO: the same lamp push-button as CH ON, its own legend (auto-lit.svg / auto-dark.svg) */
+.am-mod .wr-chon.am-auto { background-image: url("./auto-dark.svg"); }
+.am-mod .wr-chon.am-auto.lit { background-image: url("./auto-lit.svg"); }
