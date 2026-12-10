@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="40 40 520 520" width="520" height="520">
-  <!-- Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. -->
+  <!-- Copyright (c) 2016 Tony Kuzub, contributor and maintainer (1@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). -->
   <!-- AUTO lamp push-button (the CH ON art, legend AUTO), lit: hot cream centre, red rim, legend engraved in the lens, glow spilling onto the panel -->
   <defs>
     <radialGradient id="outer-spill" cx="50%" cy="50%" r="48%">
