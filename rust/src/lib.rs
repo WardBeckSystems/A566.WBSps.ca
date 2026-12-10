@@ -44,7 +44,7 @@
 //! GET  /api/a566   {channels: [{ch, name, flow, label, sens_db, weight_db, focus, mute, auto, group: "A"…"X",
 //!                  duck_db, buses: [bool ×4], dialog, dbfs, gain_db}] ×8, hold, nom: {A, B, C},
 //!                  buses: [{flow, out_db, dbfs}] ×4, error}
-//! POST /api/a566   {ch: 1…8, flow?, sens_db?, weight_db?, focus?, mute?, auto?, group?, duck_db?, buses?}
+//! POST /api/a566   {ch: 1…8, flow?, sens_db?, weight_db?, focus?, mute?, auto?, group?, duck_db?, buses?: [bool ×4] | {"n": bool}}
 //!                  · {bus: 1…4, out_db}  ·  {hold}
 //! Kept in a566.json beside the log.
 
@@ -481,10 +481,19 @@ pub fn post(d: &Map<String, Value>) -> Result<Value, String> {
         let buses = match d.get("buses") {
             None => None,
             Some(v) => {
-                let a = v.as_array().ok_or("buses must be [bool ×4]")?;
-                let mut b = [false; BUSES];
-                for (j, x) in a.iter().take(BUSES).enumerate() {
-                    b[j] = wbs_pyshim::truthy(x);
+                // [bool ×4], or {"n": bool} for BUS n alone (the parameter registry sets one key at a time)
+                let mut b = lock(rack()).inputs[k].buses;
+                if let Some(o) = v.as_object() {
+                    for (n, x) in o {
+                        let j = n.parse::<usize>().ok().filter(|n| (1..=BUSES).contains(n)).ok_or("buses {n: bool}: n is 1 … 4")?;
+                        b[j - 1] = wbs_pyshim::truthy(x);
+                    }
+                } else {
+                    let a = v.as_array().ok_or("buses must be [bool ×4] or {n: bool}")?;
+                    b = [false; BUSES];
+                    for (j, x) in a.iter().take(BUSES).enumerate() {
+                        b[j] = wbs_pyshim::truthy(x);
+                    }
                 }
                 Some(b)
             }
