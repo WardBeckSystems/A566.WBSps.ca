@@ -1,0 +1,9 @@
+{
+  "views": [
+    {"view": "a566", "minModules": 8, "models": ["A566"]}
+  ],
+  "rust": {"crates": ["wbs-a566"]},
+  "api": [
+    {"path": "/api/a566", "keys": ["channels", "buses", "hold", "nom"]}
+  ]
+}

@@ -1,0 +1,33 @@
+# Copyright (c) 2016 Tony Kuzub. All rights reserved. Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). Distribution and reuse, in part or in any form, is strictly frowned upon; usage and permissions: 1@like.audio
+# Link check: every link in this repo's Markdown resolves (local files and outside links), on push, pull request and
+# weekly. Polite: two requests at a time; 429 (rate-limited, e.g. GitHub Pages) counts as fine. The full module test
+# runs from the XTM: node tools/module-test.mjs <this repo> (see TEST.md).
+name: Links
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: '23 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check links
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: >-
+            --no-progress
+            --max-concurrency 2
+            --accept 200,204,206,429
+            --exclude '^https?://(localhost|127\.0\.0\.1)([:/]|$)'
+            --exclude 'xtm\.wbsps\.ca/api'
+            --exclude-path node_modules
+            './**/*.md'
+          fail: true

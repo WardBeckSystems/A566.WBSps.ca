@@ -26,7 +26,9 @@
 //! SENSITIVITY, × its WEIGHT (−20 … +10 dB, an amplitude), through its frequency weighting (FOCUS) into a level
 //! detector (rectified, 5 ms attack, 100 ms release): Lᵢ. The master section sums them, and each input's VCA gets
 //!
-//!     gᵢ = wᵢ·Lᵢ / (ε + Σₖ wₖ·Lₖ)        over the AUTO inputs of its group
+//! ```text
+//! gᵢ = wᵢ·Lᵢ / (ε + Σₖ wₖ·Lₖ)        over the AUTO inputs of its group
+//! ```
 //!
 //! The gains always add up to one, the equivalent of one open microphone: one talker 0 dB and the rest down, two
 //! equally −6 dB each (their sum unity), nobody talking 1/N each in the room's tone, so the noise floor never builds
