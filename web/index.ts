@@ -5,6 +5,7 @@
  * (A566.WBSps.ca/rust → /api/a566, the mixes on wbs-a566-bus1 … 4). Without the TAP: dim.
  */
 
+import { patchRack } from '../../src/modules/rack-patch';
 import { racks } from '../../src/audio/engine/racks';
 import { shownFrames } from '../../src/modules/visible-loop';
 import { a566, NAMES } from './a566';
@@ -72,7 +73,8 @@ export class A566View {
 
   private render(): void {
     if (this.held || tapeBusy(this.el)) return;
-    this.el.innerHTML = `<div class="wbs-bay am-bay">${NAMES.map((_, i) => a566Html(i + 1)).join('')}</div>`;
+    // only the modules that changed are drawn again (src/modules/rack-patch.ts)
+    patchRack(this.el, `<div class="wbs-bay am-bay">${NAMES.map((_, i) => a566Html(i + 1)).join('')}</div>`);
     this.stamp = -1;
   }
 
