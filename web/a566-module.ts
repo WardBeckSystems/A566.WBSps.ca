@@ -19,6 +19,7 @@
 
 import { ELMA_KNOB } from '../../WebRouter/src/ams81';
 import { racks } from '../../src/audio/engine/racks';
+import { flowOptions } from '../../src/modules/flow-options';
 import { maskingTape, tapeStore } from '../../src/modules/masking-tape';
 
 /** the channels' names on masking tape (user, 2026-12-09: "the name should be on masking tape"), one copy in the statebase */
@@ -32,10 +33,10 @@ export const focusRot = (v: number) => Math.max(0, Math.min(1, v)) * 270 - 135;
 const off = () => (a566.online ? '' : ' disabled');
 
 function pick(c: AmCh): string {
-  const opts = racks.flows.filter((f) => !OWN.includes(f.id))
-    .map((f) => `<option value="${esc(f.id)}"${f.id === c.flow ? ' selected' : ''} title="${esc(`${f.domain} · ${f.channels} ch`)}">${esc(f.label)} (${f.channels})</option>`).join('');
+  // the flows' options built once, shared by every picker; the picked one alone until it opens (XTM#65)
+  const { attr, opts } = flowOptions('a566', (f) => OWN.includes(f.id), c.flow);
   const lost = c.flow && !racks.flows.some((f) => f.id === c.flow) ? `<option value="${esc(c.flow)}" selected>${esc(c.label || c.flow)}</option>` : '';
-  return `<select class="ir-rx-pick am-pick" data-am-ch="${c.ch}" data-dm-cols="8" data-dm-rows="2" aria-label="${esc(`${c.name} source`)}"${a566.online ? '' : ' disabled title="Start the Ward-Beck Audio Tap: it does the mixing"'}><option value="">${a566.online ? `${c.name} —` : 'no TAP'}</option>${lost}${opts}</select>`;
+  return `<select class="ir-rx-pick am-pick"${attr} data-am-ch="${c.ch}" data-dm-cols="8" data-dm-rows="2" aria-label="${esc(`${c.name} source`)}"${a566.online ? '' : ' disabled title="Start the Ward-Beck Audio Tap: it does the mixing"'}><option value="">${a566.online ? `${c.name} —` : 'no TAP'}</option>${lost}${opts}</select>`;
 }
 
 const knob = (k: string, rot: number, min: number, max: number, step: number, v: number, label: string, title: string) =>
