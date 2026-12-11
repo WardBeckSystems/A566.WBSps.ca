@@ -7,7 +7,7 @@
 
 import { patchRack } from '../../src/modules/rack-patch';
 import { racks } from '../../src/audio/engine/racks';
-import { shownFrames } from '../../src/modules/visible-loop';
+import { shownFrames, drawWhenShown } from '../../src/modules/visible-loop';
 import { a566, NAMES } from './a566';
 import { a566Html, amTapes } from './a566-module';
 import { editTape, tapeBusy } from '../../src/modules/masking-tape';
@@ -22,7 +22,7 @@ export class A566View {
   build(): this {
     a566.onChange(() => this.render());
     a566.watch(this.el);
-    racks.onChange(() => this.render());
+    racks.onChange(drawWhenShown(this.el, () => this.render()));
     racks.watch(this.el);
     this.render();
     shownFrames(this.el, () => this.paint());
