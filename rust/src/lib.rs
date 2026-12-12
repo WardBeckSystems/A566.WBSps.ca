@@ -447,6 +447,38 @@ pub fn status() -> Value {
     json!({"channels": channels, "hold": r.hold, "nom": nom, "buses": buses, "error": r.error})
 }
 
+/// The devices the A566 made (GET /api/plugins): its eight inputs (HOST … REMOTE 2), then BUS 1 … 4. Cheap: the rack
+/// under its lock.
+pub fn devices() -> Vec<wbs_plugin::Device> {
+    let r = lock(rack());
+    let mut v: Vec<wbs_plugin::Device> = r
+        .inputs
+        .iter()
+        .enumerate()
+        .map(|(k, s)| wbs_plugin::Device {
+            id: format!("ch{}", k + 1),
+            label: NAMES[k].into(),
+            kind: "automix-input".into(),
+            on: !s.mute && !s.flow.is_empty(),
+            reads: (!s.flow.is_empty()).then(|| s.flow.clone()).into_iter().collect(),
+            endpoints: vec![format!("/api/a566#ch{}", k + 1)],
+            extra: json!({"auto": s.auto, "mute": s.mute, "group": GROUPS[s.group.min(DUCKER)], "buses": s.buses, "dialog": r.mix.dialog(k)}),
+            ..Default::default()
+        })
+        .collect();
+    v.extend((0..BUSES).map(|j| wbs_plugin::Device {
+        id: format!("bus{}", j + 1),
+        label: bus_label(j),
+        kind: "bus".into(),
+        on: r.outs.len() > j && r.out_db[j] > OUT_RANGE[0],
+        writes: vec![bus_flow(j)],
+        endpoints: vec![format!("/api/a566#bus{}", j + 1)],
+        extra: json!({"out_db": r.out_db[j]}),
+        ..Default::default()
+    }));
+    v
+}
+
 fn num(d: &Map<String, Value>, k: &str, r: [f64; 2]) -> Result<Option<f64>, String> {
     match d.get(k) {
         None => Ok(None),
@@ -805,6 +837,15 @@ pub fn start() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn devices_eight_inputs_four_buses() {
+        let d = devices();
+        let ids: Vec<&str> = d.iter().map(|x| x.id.as_str()).collect();
+        assert_eq!(ids, ["ch1", "ch2", "ch3", "ch4", "ch5", "ch6", "ch7", "ch8", "bus1", "bus2", "bus3", "bus4"]);
+        assert_eq!((d[0].label.as_str(), d[0].kind.as_str()), ("HOST", "automix-input"));
+        assert_eq!(d[11].writes, [bus_flow(3)]);
+    }
 
     const W: [f64; INPUTS] = [1.0; INPUTS];
     const AUTO: [Mode; INPUTS] = [Mode::Auto; INPUTS];
